@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+*.log
+# third-party reference screenshots used while designing; not ours to publish
+reference/

@@ -1,0 +1,80 @@
+// Block ids and colours. Colours are sRGB hex; the worker converts them to
+// linear before writing vertex colours.
+
+export const B = {
+  AIR: 0,
+  GRASS: 1,
+  DIRT: 2,
+  STONE: 3,
+  SNOW: 4,
+  SAND: 5,
+  GRAVEL: 6,
+  LOG: 7,
+  LEAVES: 8,
+  SPRUCE_LEAVES: 9,
+  BLOSSOM: 10,
+  PLANKS: 11,
+  DARK_PLANKS: 12,
+  ROOF: 13,
+  COBBLE: 14,
+  MOSSY: 15,
+  BRICK: 16,
+  QUARTZ: 17,
+  GOLD: 18,
+  TERRACOTTA: 19,
+  CLOTH_RED: 20,
+  CLOTH_WHITE: 21,
+  BOOKS: 22,
+  CLAY: 23,
+  PATH: 24,
+  SPRUCE_LOG: 25,
+  BASALT: 26,
+  LEAVES_LIGHT: 27,
+  // emissive blocks start here
+  WINDOW: 40,
+  LANTERN: 41,
+  CRYSTAL: 42,
+  FORGE: 43,
+  GLOWGOLD: 44,
+}
+
+export const EMISSIVE_START = 40
+
+// [top, side, bottom] sRGB colours and jitter amount
+export const PALETTE = {
+  [B.GRASS]: { top: 0x5c9436, side: 0x87593a, bottom: 0x7a5034, j: 0.07 },
+  [B.DIRT]: { top: 0x87593a, j: 0.07 },
+  [B.STONE]: { top: 0x80828a, j: 0.06 },
+  [B.SNOW]: { top: 0xf2f5fb, side: 0xe4e9f4, j: 0.025 },
+  [B.SAND]: { top: 0xdcc48f, j: 0.05 },
+  [B.GRAVEL]: { top: 0x8e8680, j: 0.08 },
+  [B.LOG]: { top: 0x9d7b4c, side: 0x5a3f27, j: 0.06 },
+  [B.LEAVES]: { top: 0x3f7c2b, j: 0.12 },
+  [B.SPRUCE_LEAVES]: { top: 0x2a4d33, j: 0.1 },
+  [B.BLOSSOM]: { top: 0xb77ad0, j: 0.12 },
+  [B.PLANKS]: { top: 0xa9794a, j: 0.06 },
+  [B.DARK_PLANKS]: { top: 0x5b3d26, j: 0.06 },
+  [B.ROOF]: { top: 0x4a3e55, j: 0.07 },
+  [B.COBBLE]: { top: 0x707074, j: 0.1 },
+  [B.MOSSY]: { top: 0x5f7a57, j: 0.12 },
+  [B.BRICK]: { top: 0x8b8b90, j: 0.05 },
+  [B.QUARTZ]: { top: 0xebe6dc, j: 0.025 },
+  [B.GOLD]: { top: 0xe6b23c, j: 0.05 },
+  [B.TERRACOTTA]: { top: 0xb9663c, j: 0.05 },
+  [B.CLOTH_RED]: { top: 0xc4473a, j: 0.03 },
+  [B.CLOTH_WHITE]: { top: 0xefe6d8, j: 0.03 },
+  [B.BOOKS]: { top: 0x9d7b4c, side: 0x6b3f25, j: 0.05, books: true },
+  [B.CLAY]: { top: 0x8a8d9c, j: 0.06 },
+  [B.PATH]: { top: 0x9b7a4c, side: 0x87593a, j: 0.06 },
+  [B.SPRUCE_LOG]: { top: 0x7a5a3a, side: 0x3e2b1c, j: 0.06 },
+  [B.BASALT]: { top: 0x3b3a44, j: 0.07 },
+  [B.LEAVES_LIGHT]: { top: 0x55912f, j: 0.12 },
+  // emissive
+  [B.WINDOW]: { top: 0xffb54a, j: 0.06 },
+  [B.LANTERN]: { top: 0xffcd78, j: 0.03 },
+  [B.CRYSTAL]: { top: 0x6ff0ff, j: 0.05 },
+  [B.FORGE]: { top: 0xff7a2c, j: 0.08 },
+  [B.GLOWGOLD]: { top: 0xffd36a, j: 0.04 },
+}
+
+export const BOOK_COLORS = [0x8e2f2f, 0x2f4f8e, 0x3b7a3b, 0x9a7b2f, 0x5a2f7a, 0x2f6f6f]
