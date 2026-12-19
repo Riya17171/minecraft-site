@@ -18,6 +18,7 @@ import Signboards from './world/Signboards.jsx'
 import Portal from './world/Portal.jsx'
 import Particles from './world/Particles.jsx'
 import Life from './world/life/Life.jsx'
+import SkyLanterns from './world/SkyLanterns.jsx'
 import CameraRig from './world/CameraRig.jsx'
 
 function detectQuality() {
@@ -59,6 +60,7 @@ function Scene({ quality }) {
       <Portal />
       <Particles />
       <Life quality={quality} />
+      <SkyLanterns quality={quality} />
       <Suspense fallback={null}>
         <Signboards />
       </Suspense>

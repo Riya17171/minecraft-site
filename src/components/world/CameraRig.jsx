@@ -11,7 +11,7 @@ export default function CameraRig() {
   const { camera, size, scene, gl } = useThree()
   if (import.meta.env.DEV) Object.assign(runtime, { scene, gl, camera })
   const v = useMemo(
-    () => ({ pos: new THREE.Vector3(), tgt: new THREE.Vector3(), right: new THREE.Vector3(), fwd: new THREE.Vector3() }),
+    () => ({ pos: new THREE.Vector3(), tgt: new THREE.Vector3(), right: new THREE.Vector3(), fwd: new THREE.Vector3(), off: new THREE.Vector3() }),
     [],
   )
   const ptr = useRef({ x: 0, y: 0 })
@@ -46,12 +46,15 @@ export default function CameraRig() {
       v.pos.y += 0.5 * narrow * heroW
       v.tgt.addScaledVector(v.right, 4 * narrow * heroW)
       // stops are framed with the subject pushed right for a side panel; on
-      // phones the panel is a bottom sheet, so centre the subject and lift it
-      // into the top half of the screen instead
+      // phones the panel is a bottom sheet covering the lower half, so step
+      // back (a portrait screen sees much less sideways), centre the subject
+      // and lift it into the strip of world above the sheet
       const away = narrow * (1 - heroW)
-      const dist = v.pos.distanceTo(v.tgt)
-      v.tgt.addScaledVector(v.right, 0.27 * dist * away)
-      v.tgt.y -= 0.16 * dist * away
+      v.off.subVectors(v.pos, v.tgt).multiplyScalar(1 + 0.4 * away)
+      v.pos.addVectors(v.tgt, v.off)
+      const dist = v.off.length()
+      v.tgt.addScaledVector(v.right, 0.2 * dist * away)
+      v.tgt.y -= 0.3 * dist * away
     }
 
     // idle drift and pointer parallax

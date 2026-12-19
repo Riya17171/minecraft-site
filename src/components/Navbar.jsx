@@ -5,6 +5,7 @@ import { goToStop } from '../state/nav.js'
 import { profile } from '../data/profile.js'
 import DayNightToggle from './DayNightToggle.jsx'
 import PixelButton from './PixelButton.jsx'
+import Socials from './Socials.jsx'
 
 const LINKS = [
   { label: 'Home', stop: 'home', match: (s) => s === 'home' },
@@ -52,6 +53,8 @@ export default function Navbar() {
         </div>
       </header>
 
+      <Socials />
+
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -72,6 +75,7 @@ export default function Navbar() {
             <PixelButton arrow={null} onClick={() => setMenuOpen(false)}>
               Close
             </PixelButton>
+            <Socials layout="row" />
           </motion.div>
         )}
       </AnimatePresence>

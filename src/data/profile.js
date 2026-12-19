@@ -3,10 +3,12 @@
 export const profile = {
   brand: 'MINECRAFT',
   name: 'Riya Aggarwal',
-  handle: 'riya17171',
+  handle: 'riya',
   intro: "I'm Riya. I build backends and databases that keep running when servers fail.",
   email: 'riya81aggarwal@gmail.com',
   github: 'https://github.com/Riya17171',
+  linkedin: 'https://www.linkedin.com/in/riya-aggarwal-a09279375',
+  phone: { display: '+91 78142 21759', tel: '+917814221759' },
 
   about: {
     heading: 'Hi, I’m Riya',
