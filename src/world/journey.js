@@ -23,9 +23,9 @@ export const STOPS = [
   { id: 'home', label: 'Main menu', hold: 0.35, ...{ pos: HERO.pos, target: HERO.target } },
   { id: 'about', label: 'About me', hold: 0.7, travel: 1.0, ...frame([COTTAGE.x, 16, COTTAGE.z], 20, 30, 17, 9) },
   { id: 'proj-raftis', label: 'Raftis', hold: 0.7, travel: 1.5, ...frame([site('raftis').x, 18, site('raftis').z], 70, 32, 20, 7) },
-  { id: 'proj-pramaan', label: 'Pramaan', hold: 0.7, travel: 0.8, ...frame([site('pramaan').x, 16, site('pramaan').z], 84, 34, 16, 8) },
-  { id: 'proj-hisaab', label: 'Hisaab', hold: 0.7, travel: 0.8, ...frame([site('hisaab').x, 14, site('hisaab').z], 98, 31, 17, 7) },
-  { id: 'proj-lumen', label: 'Lumen', hold: 0.7, travel: 0.8, ...frame([site('lumen').x, 18, site('lumen').z], 110, 27, 12, 6, 1) },
+  { id: 'proj-crdtdb', label: 'CRDTdb', hold: 0.7, travel: 0.8, ...frame([site('crdtdb').x, 16, site('crdtdb').z], 84, 34, 16, 8) },
+  { id: 'proj-extrusion', label: 'Extrusion monitor', hold: 0.7, travel: 0.8, ...frame([site('extrusion').x + 5, 13.5, site('extrusion').z], 45, 27, 16, 6) },
+  { id: 'proj-vela', label: 'Vela', hold: 0.7, travel: 0.8, ...frame([site('vela').x, 13.5, site('vela').z], 100, 33, 15, 7.5) },
   // low along the trail so the signposts recede toward the portal
   { id: 'experience', label: 'Experience', hold: 0.8, travel: 1.4, pos: [41, 19, -12], target: [60, 13.5, -48] },
   { id: 'contact', label: 'Contact', hold: 0.9, travel: 1.0, ...frame([PORTAL.x, PORTAL.top + 4, PORTAL.z + 0.5], -34, 21, 9, 4.5, 0.5) },

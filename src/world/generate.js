@@ -322,7 +322,7 @@ export function generateWorld(report = () => {}) {
 
   // ---------------------------------------------------------- structures
   report('Building the village', 0.3)
-  const meta = { chimneys: [], towers: [], lanterns: [], signs: [], ring: null, forge: null, portal: null }
+  const meta = { chimneys: [], towers: [], lanterns: [], signs: [], spool: null, forge: null, portal: null }
 
   function fill(x0, y0, z0, x1, y1, z1, id) {
     for (let y = y0; y <= y1; y++)
@@ -488,9 +488,9 @@ export function generateWorld(report = () => {}) {
     set(s.x, s.top + 2, s.z, B.CRYSTAL)
   }
 
-  // Pramaan: a white archive with columns, books inside, gold seal on top
+  // CRDTdb: a white archive with columns, books inside, gold seal on top
   {
-    const s = site('pramaan')
+    const s = site('crdtdb')
     const x0 = s.x - 5
     const x1 = s.x + 4
     const z0 = s.z - 4
@@ -526,9 +526,9 @@ export function generateWorld(report = () => {}) {
     set(s.x, s.top + 9, s.z, B.GLOWGOLD)
   }
 
-  // Hisaab: a counting house with a striped awning and stacked crates
+  // Vela: a shop with a striped awning and crates ready to ship
   {
-    const s = site('hisaab')
+    const s = site('vela')
     house(s.x - 1, s.z, 7, 6, s.top, { wallH: 4, door: 'n', chimney: false, wall: B.PLANKS })
     const x1 = Math.round(s.x - 1 - 3.5) + 6
     for (let z = s.z - 4; z <= s.z + 4; z++) {
@@ -551,9 +551,10 @@ export function generateWorld(report = () => {}) {
     set(x1 + 1, s.top + 2, s.z, B.LANTERN)
   }
 
-  // Lumen: a stone workshop with a glowing forge; the floating ring is a prop
+  // Extrusion monitor: a stone workshop with a glowing forge, an extruder and
+  // a live dashboard out front; the turning cable spool is a prop
   {
-    const s = site('lumen')
+    const s = site('extrusion')
     const x0 = s.x - 3
     const x1 = s.x + 3
     const z0 = s.z - 3
@@ -583,7 +584,13 @@ export function generateWorld(report = () => {}) {
     set(x0 + 4, s.top, s.z, B.BASALT) // anvil
     set(x0 + 4, s.top + 1, s.z, B.BASALT)
     meta.forge = [x0 + 2.5, s.top + 1.5, s.z + 0.5]
-    meta.ring = [s.x + 0.5, s.top + 12.5, s.z + 0.5]
+    // extruder head on its machine bed, and the dashboard that watches it
+    fill(x1 + 1, s.top, s.z, x1 + 3, s.top, s.z, B.BASALT)
+    set(x1 + 1, s.top + 1, s.z, B.GOLD)
+    set(x1 + 1, s.top, s.z - 2, B.DARK_PLANKS)
+    set(x1 + 1, s.top + 1, s.z - 2, B.CRYSTAL)
+    meta.spool = [x1 + 6.5, s.top + 1.3, s.z + 0.5]
+    meta.die = [x1 + 1.5, s.top + 1.5, s.z + 0.5]
   }
 
   // ---------------------------------------------------------- portal

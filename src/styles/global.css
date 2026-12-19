@@ -347,6 +347,46 @@ html::-webkit-scrollbar {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
+/* speech bubble over a clicked villager or animal */
+.critter-bubble {
+  position: relative;
+  max-width: min(300px, 70vw);
+  width: max-content;
+  margin-bottom: 14px;
+  font-family: var(--font-pixel);
+  font-size: clamp(13px, 1.05vw, 17px);
+  line-height: 1.35;
+  color: #fff;
+  text-align: center;
+  background: rgb(22 24 26 / 0.72);
+  padding: 6px 11px 7px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  animation: bubble-in 0.22s steps(3, end) both;
+}
+.critter-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+  background: rgb(22 24 26 / 0.72);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .critter-bubble {
+    animation: none;
+  }
+}
+
 /* ------------------------------------------------------------ panels */
 .panel {
   position: fixed;

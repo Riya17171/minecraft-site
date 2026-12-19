@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { runtime, useStore, groundAt } from '../../state/store.js'
@@ -70,46 +70,114 @@ export function RaftisLinks() {
   )
 }
 
-// ---------------------------------------------- Lumen: floating voxel ring
-export function FloatingRing() {
-  const pos = runtime.world.meta.ring
-  const group = useRef()
-  const cubes = useMemo(() => {
-    const out = []
-    const N = 40
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * Math.PI * 2
-      out.push([Math.cos(a) * 2.5, Math.sin(a) * 2.5, 0])
+// ------------------------------- Extrusion monitor: cable spool and status lamp
+// Cable leaves the extruder head, runs over the bed and winds onto a turning
+// drum. The lamp on the dashboard is green, and now and then flicks amber for
+// a moment, the way the drift detector raises a warning before a fault.
+export function CableSpool() {
+  const { die, spool } = runtime.world.meta
+  const drum = useRef()
+  const marks = useRef()
+  const lamp = useRef()
+  const parts = useMemo(() => {
+    const ground = groundAt(spool[0], spool[2])
+    const axle = new THREE.Vector3(spool[0], ground + 1.45, spool[2])
+    const flange = []
+    const cable = []
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2
+      for (const z of [-0.72, 0.72]) flange.push([Math.cos(a) * 1.22, Math.sin(a) * 1.22, z])
     }
-    return out
-  }, [])
-  const gold = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: '#f2c057',
-        metalness: 0.55,
-        roughness: 0.3,
-        emissive: new THREE.Color('#8a5a12'),
-        emissiveIntensity: 0.35,
-      }),
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2
+      for (const z of [-0.42, 0, 0.42]) cable.push([Math.cos(a) * 0.82, Math.sin(a) * 0.82, z])
+    }
+    const from = new THREE.Vector3(die[0] + 0.55, die[1], die[2])
+    const to = new THREE.Vector3(axle.x - 0.15, axle.y + 0.98, axle.z)
+    const mid = from.clone().add(to).multiplyScalar(0.5)
+    const o = new THREE.Object3D()
+    o.position.copy(mid)
+    o.lookAt(to)
+    return { axle, flange, cable, from, to, mid, quat: o.quaternion.clone(), len: from.distanceTo(to), ground }
+  }, [die, spool])
+  const mats = useMemo(
+    () => ({
+      wood: new THREE.MeshStandardMaterial({ color: '#8a6440', roughness: 0.85 }),
+      dark: new THREE.MeshStandardMaterial({ color: '#4a3424', roughness: 0.9 }),
+      cable: new THREE.MeshStandardMaterial({ color: '#27303b', roughness: 0.55, metalness: 0.2 }),
+      mark: new THREE.MeshStandardMaterial({ color: '#c9d3dd', roughness: 0.5 }),
+      lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 2.2, 0.6), toneMapped: false }),
+    }),
     [],
   )
-  const gem = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(1.1, 2.8, 3.2), toneMapped: false }), [])
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
-    group.current.rotation.y = t * 0.35
-    group.current.position.y = pos[1] + Math.sin(t * 0.9) * 0.35
-    gold.emissiveIntensity = 0.25 + runtime.night * 0.6
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), v: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(1, 1, 1) }), [])
+
+  useLayoutEffect(() => {
+    // the drum's cubes never move relative to the drum
+    const place = (mesh, list, size) => {
+      list.forEach(([x, y, z], i) => {
+        tmp.v.set(x, y, z)
+        tmp.q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(y, x))
+        tmp.s.set(size[0], size[1], size[2])
+        tmp.m.compose(tmp.v, tmp.q, tmp.s)
+        mesh.setMatrixAt(i, tmp.m)
+      })
+      mesh.instanceMatrix.needsUpdate = true
+      mesh.computeBoundingSphere()
+    }
+    place(drum.current.children[0], parts.flange, [0.42, 0.46, 0.16])
+    place(drum.current.children[1], parts.cable, [0.3, 0.36, 0.44])
+  }, [parts, tmp])
+
+  useFrame(({ clock }, dt) => {
+    const t = runtime.reducedMotion ? 0 : clock.elapsedTime
+    if (!runtime.reducedMotion) drum.current.rotation.z -= dt * 0.55
+    // little marks riding the cable toward the drum
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.22 + i / 4) % 1
+      tmp.v.copy(parts.from).lerp(parts.to, k)
+      tmp.s.set(1, 1, 1)
+      tmp.m.compose(tmp.v, parts.quat, tmp.s)
+      marks.current.setMatrixAt(i, tmp.m)
+    }
+    marks.current.instanceMatrix.needsUpdate = true
+    const warn = Math.sin(t * 0.37) > 0.93 ? 1 : 0
+    mats.lamp.color.setRGB(0.3 + warn * 2.2, 2.2 - warn * 0.9, 0.6 - warn * 0.5)
+    lamp.current.scale.setScalar(1 + Math.sin(t * 6) * 0.06 * warn)
   })
+
+  const { axle, ground } = parts
   return (
-    <group ref={group} position={pos}>
-      {cubes.map((p, i) => (
-        <mesh key={i} position={p} material={gold} castShadow>
-          <boxGeometry args={[0.55, 0.55, 0.7]} />
+    <group>
+      <group ref={drum} position={axle}>
+        <instancedMesh args={[null, mats.wood, parts.flange.length]} castShadow>
+          <boxGeometry />
+        </instancedMesh>
+        <instancedMesh args={[null, mats.cable, parts.cable.length]} castShadow>
+          <boxGeometry />
+        </instancedMesh>
+        <mesh material={mats.dark}>
+          <boxGeometry args={[0.5, 0.5, 1.9]} />
         </mesh>
+      </group>
+      {[-1.05, 1.05].map((z) => (
+        <group key={z} position={[axle.x, ground, axle.z + z]}>
+          <mesh material={mats.dark} position={[-0.45, 0.72, 0]} rotation={[0, 0, -0.32]} castShadow>
+            <boxGeometry args={[0.2, 1.6, 0.2]} />
+          </mesh>
+          <mesh material={mats.dark} position={[0.45, 0.72, 0]} rotation={[0, 0, 0.32]} castShadow>
+            <boxGeometry args={[0.2, 1.6, 0.2]} />
+          </mesh>
+        </group>
       ))}
-      <mesh position={[0, 3.1, 0]} material={gem} rotation={[0, 0, Math.PI / 4]}>
-        <boxGeometry args={[0.85, 0.85, 0.85]} />
+      <mesh material={mats.cable} position={parts.mid} quaternion={parts.quat} castShadow>
+        <boxGeometry args={[0.13, 0.13, parts.len]} />
+      </mesh>
+      <instancedMesh ref={marks} args={[null, mats.mark, 4]} frustumCulled={false}>
+        <boxGeometry args={[0.17, 0.17, 0.12]} />
+      </instancedMesh>
+      <mesh ref={lamp} material={mats.lamp} position={[die[0], die[1] + 0.68, die[2] - 2]}>
+        <boxGeometry args={[0.26, 0.26, 0.26]} />
       </mesh>
     </group>
   )
@@ -119,9 +187,9 @@ export function FloatingRing() {
 // Only the project sites get a beam; the cottage, trail and portal mark themselves.
 const PILLAR_SPOTS = {
   'proj-raftis': { ...siteXZ('raftis'), color: [0.4, 1.4, 1.7] },
-  'proj-pramaan': { ...siteXZ('pramaan'), color: [1.6, 1.3, 0.6] },
-  'proj-hisaab': { ...siteXZ('hisaab'), color: [1.7, 0.7, 0.4] },
-  'proj-lumen': { ...siteXZ('lumen'), color: [1.7, 1.2, 0.45] },
+  'proj-crdtdb': { ...siteXZ('crdtdb'), color: [1.6, 1.3, 0.6] },
+  'proj-extrusion': { ...siteXZ('extrusion'), color: [1.7, 0.75, 0.35] },
+  'proj-vela': { ...siteXZ('vela'), color: [1.7, 0.55, 0.75] },
 }
 function siteXZ(id) {
   const s = PROJECT_SITES.find((p) => p.id === id)

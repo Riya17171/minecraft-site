@@ -78,9 +78,9 @@ export const HOUSES = [
 
 export const PROJECT_SITES = [
   { id: 'raftis', x: -72, z: -34, top: 12, r: 11 },
-  { id: 'pramaan', x: -86, z: -6, top: 12, r: 9 },
-  { id: 'hisaab', x: -80, z: 19, top: 11, r: 8 },
-  { id: 'lumen', x: -64, z: 40, top: 11, r: 8 },
+  { id: 'crdtdb', x: -86, z: -6, top: 12, r: 9 },
+  { id: 'extrusion', x: -80, z: 19, top: 11, r: 8 },
+  { id: 'vela', x: -64, z: 40, top: 11, r: 8 },
 ]
 
 export const TRAIL = {
@@ -94,11 +94,11 @@ export const TRAIL = {
   tops: [11, 12, 14, 16, 18],
 }
 
+// One signpost per experience entry, spread along the trail.
 export const SIGNS = [
-  { t: 0.12, side: 1 },
-  { t: 0.36, side: -1 },
-  { t: 0.6, side: 1 },
-  { t: 0.82, side: -1 },
+  { t: 0.15, side: 1 },
+  { t: 0.45, side: -1 },
+  { t: 0.75, side: 1 },
 ]
 
 export const PORTAL = { x: 90, z: -72, top: 18, w: 4, h: 6 }

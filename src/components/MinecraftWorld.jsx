@@ -13,10 +13,11 @@ import Clouds from './world/Clouds.jsx'
 import Foliage from './world/Foliage.jsx'
 import Character from './world/Character.jsx'
 import Lanterns from './world/Lanterns.jsx'
-import { RaftisLinks, FloatingRing, LocationBeacon, ChimneySmoke } from './world/Props.jsx'
+import { RaftisLinks, CableSpool, LocationBeacon, ChimneySmoke } from './world/Props.jsx'
 import Signboards from './world/Signboards.jsx'
 import Portal from './world/Portal.jsx'
 import Particles from './world/Particles.jsx'
+import Life from './world/life/Life.jsx'
 import CameraRig from './world/CameraRig.jsx'
 
 function detectQuality() {
@@ -52,11 +53,12 @@ function Scene({ quality }) {
       <Character />
       <Lanterns />
       <RaftisLinks />
-      <FloatingRing />
+      <CableSpool />
       <LocationBeacon />
       <ChimneySmoke />
       <Portal />
       <Particles />
+      <Life quality={quality} />
       <Suspense fallback={null}>
         <Signboards />
       </Suspense>
